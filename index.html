@@ -285,6 +285,49 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .status-near{background:var(--amberbg);color:var(--amber)}
 .status-over{background:var(--bluebg);color:var(--blue)}
 
+/* VIASHIRIA (indicators) */
+.ind-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.ind-track::-webkit-scrollbar{display:none}
+.ind-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:4px 2px 2px;min-height:175px}
+.ind-dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
+.ind-dots button{width:7px;height:7px;border-radius:50%;background:var(--border2);padding:0;transition:width .2s,background .2s}
+.ind-dots button.on{width:20px;border-radius:7px;background:var(--accent)}
+.ind-center{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ind-svg{display:block;max-width:100%}
+.ind-ring-wrap{position:relative;width:150px;height:150px}
+.ind-ring-wrap svg{width:100%;height:100%}
+.ind-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ind-ring-txt b{font-size:28px;letter-spacing:-.03em;line-height:1}
+.ind-ring-txt small{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600}
+.ind-gauge-pct{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:-6px}
+.ind-scale-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin-top:4px}
+.ind-scale-cols small{display:block;color:var(--muted);font-size:11.5px;font-weight:600}
+.ind-scale-cols b{font-size:14px;word-break:break-word}
+
+/* ONYO LA VYANZO VISIVYOINGIZWA */
+.pending-warn{margin-top:12px;border-radius:10px;padding:11px 12px;background:var(--amberbg);color:var(--amber);font-size:12.5px;line-height:1.5;display:flex;gap:9px;align-items:flex-start}
+.pending-warn .i{width:16px;height:16px;margin-top:2px}
+.pending-warn b{font-weight:700}
+
+/* PIN */
+.pin-lock{position:fixed;inset:0;z-index:600;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.pin-box{width:100%;max-width:320px;text-align:center}
+.pin-ic{width:52px;height:52px;border-radius:14px;background:var(--accentbg);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.pin-ic .i{width:24px;height:24px}
+.pin-box h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.pin-box p{color:var(--muted);font-size:12.5px;margin-top:4px;min-height:18px}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:20px 0 8px}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);transition:background .12s,border-color .12s}
+.pin-dots i.on{background:var(--accent);border-color:var(--accent)}
+.pin-msg{min-height:20px;font-size:12.5px;font-weight:600;color:var(--red);margin-bottom:8px}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:0 auto}
+.pin-pad button{height:62px;border-radius:50%;background:var(--card);border:1px solid var(--border);font-size:22px;font-weight:600;color:var(--text)}
+.pin-pad button:active{background:var(--soft)}
+.pin-pad .blank{visibility:hidden}
+.pin-link{margin-top:14px;font-size:12.5px;font-weight:600;color:var(--muted);display:block;width:100%;padding:6px}
+.pin-box.shake{animation:pinshake .35s}
+@keyframes pinshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
 /* CLOSING */
 .closing-card{padding:16px}
 .closing-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:13px;border-bottom:1px solid var(--border)}
@@ -532,6 +575,13 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
       <button class="nav-item" onclick="closeNavigator();openLipa()"><span class="nav-icon"><svg class="i"><use href="#i-coin"/></svg></span>Lipa</button>
     </div>
 
+    <div class="nav-section-label">Usalama na Data</div>
+    <div class="nav-list">
+      <button class="nav-item" onclick="backupData()"><span class="nav-icon"><svg class="i"><use href="#i-download"/></svg></span>Pakua Backup (Data)</button>
+      <button class="nav-item" onclick="closeNavigator();pinSetup()"><span class="nav-icon"><svg class="i"><use href="#i-lock"/></svg></span>Weka / Badilisha PIN</button>
+      <button class="nav-item" onclick="closeNavigator();pinRemove()"><span class="nav-icon"><svg class="i"><use href="#i-close"/></svg></span>Ondoa PIN</button>
+    </div>
+
     <div class="nav-bottom">
       <button class="nav-item nav-logout" onclick="logout()"><span class="nav-icon"><svg class="i"><use href="#i-logout"/></svg></span>Toka</button>
     </div>
@@ -574,8 +624,8 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
     <section id="checkSection" class="section">
       <div class="section-title"><h3>Ukaguzi wa Mtaji</h3></div>
       <div class="panel progress-panel">
-        <div class="progress-info"><span>Kiwango cha kusawazisha hesabu</span><strong id="progressPercent">0%</strong></div>
-        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="indHost"></div>
+        <div id="pendingWarn" class="pending-warn hidden"></div>
         <div id="progressCaption" class="progress-caption">Hesabu bado iko mbali na mtaji mkuu</div>
         <div class="closing-status status-bad" id="quickStatus">HAIJASAWAZISHWA</div>
         <button id="quickCloseBtn" class="primary-btn" style="margin-top:12px" onclick="closeToday()"><svg class="i"><use href="#i-lock"/></svg>Funga Hesabu ya Leo</button>
@@ -594,14 +644,6 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 
     <!-- HALI YA HESABU BAADA YA KUFUNGA (inaonekana tu siku ikifungwa) -->
     <section id="closedSection" class="section hidden"></section>
-
-
-
-
-
-
-
-
 
   </main>
 
@@ -785,6 +827,19 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
   </div>
 </div>
 
+<div id="pinLock" class="pin-lock hidden">
+  <div class="pin-box" id="pinBox">
+    <div class="pin-ic"><svg class="i"><use href="#i-lock"/></svg></div>
+    <h3 id="pinTitle">Weka PIN</h3>
+    <p id="pinSub"></p>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div id="pinMsg" class="pin-msg"></div>
+    <div class="pin-pad" id="pinPad"></div>
+    <button id="pinCancel" class="pin-link hidden" onclick="pinCancel()">Ghairi</button>
+    <button id="pinForgot" class="pin-link" onclick="pinForgot()">Umesahau PIN? Toka kisha ingia tena</button>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <div id="loading" class="loading hidden">
@@ -908,6 +963,7 @@ async function logout(){
   if(!confirm("Unataka kutoka kwenye mfumo?")) return;
   stopAutoCloseWatcher();
   closeNavigator();
+  try{localStorage.removeItem(PIN_KEY);}catch(e){}
   await auth.signOut();
 }
 
@@ -1222,10 +1278,54 @@ function renderClosedState(){
       <div style="color:var(--muted);font-size:12.5px;margin-bottom:12px">${formatDateSwahili(c.date)}</div>
       <div class="closing-status ${cls}" style="font-size:14px">${title}</div>
       <div style="margin-top:10px;font-size:13.5px">${line}</div>
+      <button class="secondary-btn" style="margin-top:14px;width:100%" onclick="reopenToday()">${ic("edit")}Fungua Hesabu Tena</button>
     </div>`;
 }
 
+/* ================= VYANZO VISIVYOINGIZWA LEO ================= */
+function pendingItems(){
+  const l=[];
+  state.networks.forEach(n=>{if(n.pending) l.push("Mtandao "+n.name);});
+  state.banks.forEach(b=>{if(b.pending) l.push("Benki "+b.name);});
+  if(state.cashPending) l.push("Cash");
+  return l;
+}
+function updatePendingWarn(){
+  const el=$("pendingWarn");
+  if(!el) return;
+  const l=state.initialized?pendingItems():[];
+  if(!l.length){el.classList.add("hidden");el.innerHTML="";return;}
+  el.classList.remove("hidden");
+  el.innerHTML=ic("clock")+"<div><b>Bado havijaingizwa leo ("+l.length+"):</b> "+l.map(escapeHTML).join(", ")+".<br>Upungufu unaweza kuwa unatokana na hivi.</div>";
+}
+
+/* ================= FUNGUA HESABU TENA (ya leo tu) ================= */
+// Salio la Mitandao/Benki/Cash halifutwi mpaka siku mpya, kwa hiyo kufungua tena
+// hesabu ya leo ni kufuta ripoti yake tu; kisha unarekebisha na kufunga upya.
+async function reopenToday(){
+  const date=today();
+  if(!state.closings.some(x=>x.date===date)) return;
+  if(!confirm("Fungua tena hesabu ya leo ("+formatDateSwahili(date)+")?\n\nRipoti ya kufunga ya leo itafutwa. Utaweza kurekebisha salio kisha kufunga upya.")) return;
+  showLoading();
+  try{
+    await collectionRef("closings").doc(date).delete();
+    await loadData();
+    toast("Hesabu ya leo imefunguliwa tena.");
+  }catch(error){
+    alert("Imeshindikana kufungua: "+errorMessage(error));
+  }finally{hideLoading();}
+}
+
 /* ================= DASHBOARD ================= */
+// 100% = hesabu sawa na mtaji; 0% = mbali sana
+function closenessOf(t){
+  if(t.capital>0){
+    const c=100-(Math.abs(t.difference)/t.capital)*100;
+    return Math.max(0,Math.min(100,c));
+  }
+  return t.totalOnHand===0?100:0;
+}
+
 function renderDashboard(){
   const t=getTotals();
   $("mainCapital").textContent=fmt(t.capital);
@@ -1237,29 +1337,21 @@ function renderDashboard(){
   $("cashValue").innerHTML=state.cashPending?PENDING_HTML:fmt(state.cash);
 
   const difference=t.difference;
-  // 100% = hesabu sawa na mtaji; 0% = mbali sana
-  let closeness=0;
-  if(t.capital>0){
-    closeness=100-(Math.abs(difference)/t.capital)*100;
-    closeness=Math.max(0,Math.min(100,closeness));
-  }else{
-    closeness=t.totalOnHand===0?100:0;
-  }
+  const closeness=closenessOf(t);
 
-  const fill=$("progressFill");
-  fill.style.width=closeness+"%";
-  $("progressPercent").textContent=Math.round(closeness)+"%";
+  // Kiashiria kilichochaguliwa (angalia sehemu ya VIASHIRIA)
+  renderIndicator(t);
+  updatePendingWarn();
+
   const caption=$("progressCaption"),status=$("quickStatus"),capStatus=$("capitalStatus");
 
   if(Math.abs(difference)<0.01){
-    fill.classList.add("perfect");
     caption.textContent="Hesabu iko sawa kabisa na Mtaji Mkuu";
     status.className="closing-status status-ok";
     status.textContent="IMESAWAZISHWA";
     capStatus.textContent="IMESAWAZISHWA";
     return;
   }
-  fill.classList.remove("perfect");
 
   if(difference>0){
     caption.textContent="Jumla iliyopo IMEZIDI Mtaji Mkuu";
@@ -1287,6 +1379,176 @@ function renderDashboard(){
   status.textContent="PUNGUFU KWA -"+fmt(Math.abs(difference));
   capStatus.textContent="HAIJASAWAZISHWA";
 }
+
+/* ================= VIASHIRIA VYA UKAGUZI WA MTAJI ================= */
+// Viashiria 4 vya kutelezesha kulia/kushoto. Kile unachoachia kinahifadhiwa kwenye simu
+// (localStorage, ufunguo "wk-indicator") na kinakuwa default kila ukifungua app.
+// Rangi: nyekundu ukiwa mbali na mtaji, inabadilika taratibu hadi kijani ukisawazika.
+const IND_KEY="wk-indicator";
+const INDICATORS=[
+  ["bar","Mstari wa maendeleo"],
+  ["ring","Duara la asilimia"],
+  ["gauge","Gauge ya nusu duara"],
+  ["scale","Mizani"]
+];
+let indBuilt=false,indRestored=false,indIdx=0,indIgnore=0,indTimer=null;
+
+function curIndicator(){
+  let k=(currentUser&&currentUser.userData&&currentUser.userData.indicator)||"";
+  if(!k){try{k=localStorage.getItem(IND_KEY)||"";}catch(e){}}
+  return INDICATORS.some(x=>x[0]===k)?k:"bar";
+}
+
+// Hali ya hesabu: rangi (nyekundu -> njano -> kijani) kulingana na ukaribu na mtaji
+function indState(t){
+  const diff=t.difference,c=closenessOf(t);
+  if(Math.abs(diff)<0.01) return {key:"ok",color:"hsl(145 70% 38%)",c:c};
+  if(diff>0) return {key:"over",color:"var(--blue)",c:c};
+  const hue=Math.round(Math.pow(c/100,3)*130);
+  return {key:c>=75?"near":"bad",color:"hsl("+hue+" 80% 42%)",c:c};
+}
+// Kipimo cha mizani ya tofauti: 5% ya mtaji (angalau 1)
+function indRange(t){return Math.max(t.capital*0.05,1);}
+
+/* 1. Mstari wa maendeleo */
+function indBar(t,st){
+  return `
+    <div class="progress-info"><span>Kiwango cha kusawazisha hesabu</span><strong>${Math.round(st.c)}%</strong></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${st.c}%;background:${st.color};transition:width .5s ease,background-color .5s ease"></div></div>`;
+}
+
+/* 2. Duara la asilimia */
+function indRing(t,st){
+  const r=48,C=2*Math.PI*r;
+  return `
+    <div class="ind-center">
+      <div class="ind-ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--track)" stroke-width="11"/>
+          <circle cx="60" cy="60" r="${r}" fill="none" stroke="${st.color}" stroke-width="11" stroke-linecap="round"
+            stroke-dasharray="${(C*st.c/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .5s ease,stroke .5s ease"/>
+        </svg>
+        <div class="ind-ring-txt"><b style="color:${st.color}">${Math.round(st.c)}%</b><small>kusawazika</small></div>
+      </div>
+    </div>`;
+}
+
+/* 3. Gauge ya nusu duara */
+function indGauge(t,st){
+  const ang=-90+st.c*1.8;
+  return `
+    <div class="ind-center">
+      <svg class="ind-svg" viewBox="0 0 200 118" width="260">
+        <path d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100" fill="none" stroke="var(--track)" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100" fill="none" stroke="${st.color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${st.c.toFixed(2)} 100" style="transition:stroke-dasharray .5s ease,stroke .5s ease"/>
+        <g transform="rotate(${ang.toFixed(1)} 100 100)" style="transition:transform .5s ease">
+          <line x1="100" y1="100" x2="100" y2="34" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <circle cx="100" cy="100" r="7" fill="var(--text)"/>
+        <text x="20" y="116" font-size="9" fill="var(--muted)" text-anchor="middle">0%</text>
+        <text x="180" y="116" font-size="9" fill="var(--muted)" text-anchor="middle">100%</text>
+      </svg>
+      <div class="ind-gauge-pct" style="color:${st.color}">${Math.round(st.c)}%</div>
+    </div>`;
+}
+
+/* 4. Mizani */
+function indScale(t,st){
+  const R=indRange(t);
+  const angle=Math.max(-1,Math.min(1,t.difference/R))*16;
+  const a=angle.toFixed(1),na=(-angle).toFixed(1);
+  return `
+    <div class="ind-center">
+      <svg class="ind-svg" viewBox="0 0 200 112" width="260">
+        <line x1="100" y1="34" x2="100" y2="100" stroke="var(--muted)" stroke-width="3"/>
+        <rect x="70" y="100" width="60" height="6" rx="3" fill="var(--muted)"/>
+        <g transform="rotate(${a} 100 34)" style="transition:transform .5s ease">
+          <line x1="28" y1="34" x2="172" y2="34" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+          <g transform="rotate(${na} 28 34)">
+            <line x1="28" y1="34" x2="12" y2="68" stroke="var(--muted)" stroke-width="1.5"/>
+            <line x1="28" y1="34" x2="44" y2="68" stroke="var(--muted)" stroke-width="1.5"/>
+            <path d="M8 68h40a20 14 0 0 1-40 0z" fill="var(--accent)"/>
+          </g>
+          <g transform="rotate(${na} 172 34)">
+            <line x1="172" y1="34" x2="156" y2="68" stroke="var(--muted)" stroke-width="1.5"/>
+            <line x1="172" y1="34" x2="188" y2="68" stroke="var(--muted)" stroke-width="1.5"/>
+            <path d="M152 68h40a20 14 0 0 1-40 0z" fill="${st.color}" style="transition:fill .5s ease"/>
+          </g>
+        </g>
+        <circle cx="100" cy="34" r="5" fill="var(--text)"/>
+      </svg>
+      <div class="ind-scale-cols" style="width:100%">
+        <div><small>Mtaji Mkuu</small><b>${fmt(t.capital)}</b></div>
+        <div><small>Jumla iliyopo</small><b style="color:${st.color}">${fmt(t.totalOnHand)}</b></div>
+      </div>
+    </div>`;
+}
+
+const IND_FN={bar:indBar,ring:indRing,gauge:indGauge,scale:indScale};
+
+function renderIndicator(t){
+  const host=$("indHost");
+  if(!host) return;
+  if(!indBuilt){
+    indIdx=Math.max(0,INDICATORS.findIndex(o=>o[0]===curIndicator()));
+    host.innerHTML=
+      '<div class="ind-track" id="indTrack" onscroll="indScrolled()">'+
+        INDICATORS.map(o=>'<div class="ind-slide" id="ind-s-'+o[0]+'"></div>').join("")+
+      '</div>'+
+      '<div class="ind-dots" id="indDots">'+
+        INDICATORS.map((o,i)=>'<button type="button" aria-label="'+o[1]+'" onclick="indGo('+i+')"></button>').join("")+
+      '</div>';
+    indBuilt=true;
+  }
+  const st=indState(t);
+  INDICATORS.forEach(o=>{
+    const el=$("ind-s-"+o[0]);
+    if(el) el.innerHTML=IND_FN[o[0]](t,st);
+  });
+  const track=$("indTrack");
+  if(track&&!indRestored&&track.clientWidth>0){
+    indIdx=Math.max(0,INDICATORS.findIndex(o=>o[0]===curIndicator()));
+    indIgnore=Date.now()+600;
+    track.scrollLeft=indIdx*track.clientWidth;
+    indRestored=true;
+  }
+  indDots();
+}
+
+function indDots(){
+  const d=$("indDots");
+  if(!d) return;
+  d.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===indIdx));
+}
+
+// Ukitelezesha na kuacha kwenye kiashiria, kinahifadhiwa kuwa default
+function indScrolled(){
+  clearTimeout(indTimer);
+  indTimer=setTimeout(()=>{
+    const tr=$("indTrack");
+    if(!tr||!tr.clientWidth) return;
+    const i=Math.max(0,Math.min(INDICATORS.length-1,Math.round(tr.scrollLeft/tr.clientWidth)));
+    indIdx=i;
+    indDots();
+    if(Date.now()<indIgnore) return;
+    const key=INDICATORS[i][0];
+    try{localStorage.setItem(IND_KEY,key);}catch(e){}
+    if(currentUser&&(currentUser.userData||{}).indicator!==key){
+      if(!currentUser.userData) currentUser.userData={};
+      currentUser.userData.indicator=key;
+      userRef().set({indicator:key},{merge:true}).catch(function(e){console.error("indicator:",e);});
+    }
+  },90);
+}
+function indGo(i){
+  const tr=$("indTrack");
+  if(!tr) return;
+  tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"});
+}
+window.addEventListener("resize",()=>{
+  const tr=$("indTrack");
+  if(tr&&tr.clientWidth){indIgnore=Date.now()+600;tr.scrollLeft=indIdx*tr.clientWidth;}
+});
 
 /* ================= SOURCE ROW (shared) ================= */
 function sourceRow(icon,name,type,amount,editFn,removeFn,id,pending){
@@ -2154,6 +2416,8 @@ async function closeToday(){
   const t=getTotals();
   const date=today();
   const balanced=Math.abs(t.difference)<0.01;
+  const pend=pendingItems();
+  if(pend.length&&!confirm("ONYO: Bado hujaingiza hesabu ya leo kwa:\n- "+pend.join("\n- ")+"\n\nKufunga sasa kutaonyesha upungufu usio wa kweli.\nUnataka kufunga hata hivyo?")) return;
   if(!confirm(
     "Funga hesabu ya leo "+date+"?\n\n"+
     "Jumla iliyopo: "+fmt(t.totalOnHand)+
@@ -2588,6 +2852,157 @@ function downloadLipaReport(id){
   doc.save("Lipa_Report_"+(closing.periodStart||today())+"_"+(closing.periodEnd||today())+".pdf");
 }
 
+/* ================= BACKUP YA DATA ================= */
+// Inapakua data zote za akaunti yako kama faili la JSON (kuhifadhi salama).
+function bkConv(v){
+  if(v&&typeof v.toDate==="function") return v.toDate().toISOString();
+  if(Array.isArray(v)) return v.map(bkConv);
+  if(v&&typeof v==="object"){const o={};Object.keys(v).forEach(k=>{o[k]=bkConv(v[k]);});return o;}
+  return v;
+}
+async function backupData(){
+  closeNavigator();
+  if(!currentUser) return;
+  showLoading();
+  try{
+    const out={app:"WAKALA",version:1,exportedAt:new Date().toISOString(),uid:currentUser.uid,email:currentUser.email||"",data:{},errors:[]};
+    const ud=await userRef().get();
+    out.data.user=ud.exists?bkConv(ud.data()):{};
+    const names=["networks","banks","debts","expenses","increases","closings","otherSales","lipaEntries","lipaClosings","gesi"];
+    let total=0;
+    for(const n of names){
+      try{
+        const sn=await collectionRef(n).get();
+        out.data[n]=sn.docs.map(d=>Object.assign({id:d.id},bkConv(d.data())));
+        total+=out.data[n].length;
+      }catch(e){
+        out.errors.push(n+": "+errorMessage(e));
+        out.data[n]=[];
+      }
+    }
+    const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download="Wakala_Backup_"+today()+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    if(out.errors.length) alert("Backup imepakuliwa, lakini sehemu hizi hazikupatikana:\n- "+out.errors.join("\n- "));
+    else toast("Backup imepakuliwa ("+total+" rekodi).");
+  }catch(error){
+    alert("Imeshindikana kutengeneza backup: "+errorMessage(error));
+  }finally{hideLoading();}
+}
+
+/* ================= PIN YA KUFUNGA APP ================= */
+// PIN ya tarakimu 4 inahifadhiwa kwenye simu hii tu (hash, si namba yenyewe).
+// App inaomba PIN ukiifungua, na ukirudi baada ya dakika 1 ukiwa umeiacha.
+// Ukisahau PIN: Toka kisha ingia tena kwa nywila (PIN inafutwa).
+const PIN_KEY="wk-pin";
+let pinMode="unlock",pinBuf="",pinFirst="",pinNext=null,pinFails=0,pinLockUntil=0,pinHiddenAt=0,pinBusy=false;
+function pinStored(){try{return localStorage.getItem(PIN_KEY)||"";}catch(e){return "";}}
+function pinDjb(p){let h=5381;const t="wk|"+p;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return "d:"+h;}
+async function pinSha(p){
+  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("wk|"+p));
+  return "s:"+Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function pinHash(p){try{if(window.crypto&&crypto.subtle) return await pinSha(p);}catch(e){}return pinDjb(p);}
+async function pinCheck(p,stored){
+  if(stored.indexOf("s:")===0){try{return (await pinSha(p))===stored;}catch(e){return false;}}
+  return pinDjb(p)===stored;
+}
+function pinIsOpen(){return !$("pinLock").classList.contains("hidden");}
+function pinDraw(){
+  document.querySelectorAll("#pinDots i").forEach((d,i)=>d.classList.toggle("on",i<pinBuf.length));
+}
+function pinOpen(mode,sub){
+  if(!$("pinPad").firstChild){
+    const keys=["1","2","3","4","5","6","7","8","9","","0","⌫"];
+    $("pinPad").innerHTML=keys.map(k=>k===""?'<button class="blank" tabindex="-1"></button>'
+      :'<button type="button" onclick="'+(k==="⌫"?"pinBack()":"pinPress('"+k+"')")+'">'+k+'</button>').join("");
+  }
+  pinMode=mode;pinBuf="";pinDraw();$("pinMsg").textContent="";
+  const T={unlock:"Weka PIN",verify:"Thibitisha PIN ya sasa",set1:"Weka PIN mpya",set2:"Rudia PIN mpya"};
+  $("pinTitle").textContent=T[mode];
+  $("pinSub").textContent=sub||(mode==="unlock"?"Fungua WAKALA":(mode==="set1"?"Tarakimu 4":""));
+  const setting=mode!=="unlock";
+  $("pinCancel").classList.toggle("hidden",!setting);
+  $("pinForgot").classList.toggle("hidden",setting);
+  $("pinLock").classList.remove("hidden");
+}
+function pinHide(){$("pinLock").classList.add("hidden");pinBuf="";pinNext=null;}
+function pinCancel(){pinHide();}
+function pinPress(d){
+  if(pinBusy) return;
+  const wait=Math.ceil((pinLockUntil-Date.now())/1000);
+  if(wait>0){$("pinMsg").textContent="Subiri sekunde "+wait+" kisha ujaribu tena.";return;}
+  if(pinBuf.length>=4) return;
+  pinBuf+=d;pinDraw();
+  if(pinBuf.length===4) setTimeout(pinSubmit,120);
+}
+function pinBack(){if(pinBusy) return;pinBuf=pinBuf.slice(0,-1);pinDraw();}
+function pinWrong(msg){
+  const box=$("pinBox");
+  box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");
+  $("pinMsg").textContent=msg;pinBuf="";pinDraw();
+}
+async function pinSubmit(){
+  if(pinBusy||pinBuf.length!==4) return;
+  pinBusy=true;
+  try{
+    const code=pinBuf;
+    if(pinMode==="unlock"||pinMode==="verify"){
+      if(await pinCheck(code,pinStored())){
+        pinFails=0;
+        if(pinMode==="unlock"){pinHide();}
+        else{const fn=pinNext;pinNext=null;pinBuf="";if(fn) fn();}
+      }else{
+        pinFails++;
+        if(pinFails>=5){pinFails=0;pinLockUntil=Date.now()+30000;pinWrong("Umekosea mara 5. Subiri sekunde 30.");}
+        else pinWrong("PIN si sahihi. Jaribu tena.");
+      }
+    }else if(pinMode==="set1"){
+      pinFirst=code;pinOpen("set2","Andika PIN ile ile tena");
+    }else if(pinMode==="set2"){
+      if(code===pinFirst){
+        const h=await pinHash(code);
+        try{localStorage.setItem(PIN_KEY,h);}catch(e){alert("Imeshindikana kuhifadhi PIN kwenye simu hii.");}
+        pinFirst="";pinHide();toast("PIN imewekwa.");
+      }else{
+        pinFirst="";pinOpen("set1","PIN hazifanani. Anza upya.");
+      }
+    }
+  }finally{pinBusy=false;}
+}
+function pinSetup(){
+  if(pinStored()){pinNext=()=>pinOpen("set1");pinOpen("verify");}
+  else pinOpen("set1");
+}
+function pinRemove(){
+  if(!pinStored()){toast("Hakuna PIN iliyowekwa.");return;}
+  pinNext=()=>{
+    try{localStorage.removeItem(PIN_KEY);}catch(e){}
+    pinHide();toast("PIN imeondolewa.");
+  };
+  pinOpen("verify","Thibitisha ili kuondoa PIN");
+}
+async function pinForgot(){
+  if(!confirm("Utatoka kwenye akaunti na PIN itafutwa. Utaingia tena kwa email na nywila.\n\nEndelea?")) return;
+  try{localStorage.removeItem(PIN_KEY);}catch(e){}
+  pinHide();stopAutoCloseWatcher();closeNavigator();
+  await auth.signOut();
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){pinHiddenAt=Date.now();return;}
+  if(currentUser&&pinStored()&&pinHiddenAt&&Date.now()-pinHiddenAt>60000&&!(pinIsOpen()&&pinMode==="unlock")){
+    pinNext=null;pinOpen("unlock");
+  }
+});
+document.addEventListener("keydown",function(e){
+  if(!pinIsOpen()) return;
+  if(/^\d$/.test(e.key)) pinPress(e.key);
+  else if(e.key==="Backspace") pinBack();
+});
+
 /* ================= MODAL ================= */
 function openModal(title,content){
   $("modalTitle").textContent=title;
@@ -2656,11 +3071,15 @@ function goTo(id,btn){
 auth.onAuthStateChanged(async user=>{
   if(user){
     currentUser=user;
+    indRestored=false;
+    pinHiddenAt=0;pinNext=null;
+    if(pinStored()) pinOpen("unlock");
     $("authScreen").classList.add("hidden");
     $("app").classList.remove("hidden");
     await loadData();
   }else{
     currentUser=null;
+    pinHide();
     stopAutoCloseWatcher();
     closeLipaScreen();
     closePage();
