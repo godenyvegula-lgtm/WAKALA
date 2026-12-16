@@ -5,26 +5,65 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <script>
+/* ===== MUONEKANO (Look): mandhari + rangi + style + font =====
+   Inatumika mapema kabla ya ukurasa kuchorwa ili kusiwe na kumulika.
+   Inahifadhiwa kwenye simu (localStorage "wk-look") na kwenye akaunti (field "appearance"). */
 (function(){
+  var K='wk-look',D={mode:'light',pal:'default',skin:'default',font:'auto'};
+  var MODES=['light','dark','black','auto'];
   var ICON={dark:'<svg class="i"><use href="#i-sun"/></svg>',light:'<svg class="i"><use href="#i-moon"/></svg>'};
-  function apply(t){
-    document.documentElement.setAttribute('data-theme',t);
-    var m=document.querySelector('meta[name="theme-color"]');
-    if(m) m.setAttribute('content',t==='dark'?'#0b0f14':'#0b1220');
-    document.querySelectorAll('.theme-btn').forEach(function(b){b.innerHTML=ICON[t];});
+  function read(){
+    var o={};
+    try{o=JSON.parse(localStorage.getItem(K)||'null')||{};}catch(e){o={};}
+    if(!o.mode){
+      var t='light';
+      try{t=localStorage.getItem('wk-theme')||(localStorage.getItem('WakalaDark')==='1'?'dark':'light');}catch(e){}
+      o.mode=t;
+    }
+    var r={};
+    for(var k in D) r[k]=(typeof o[k]==='string'&&o[k])?o[k]:D[k];
+    if(MODES.indexOf(r.mode)<0) r.mode='light';
+    return r;
   }
-  var t='light';
-  try{
-    t=localStorage.getItem('wk-theme');
-    if(!t) t=(localStorage.getItem('WakalaDark')==='1')?'dark':'light';
-  }catch(e){ t='light'; }
-  document.documentElement.setAttribute('data-theme',t);
-  window.toggleTheme=function(){
-    var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
-    try{ localStorage.setItem('wk-theme',n); }catch(e){}
-    apply(n);
+  var L=read();
+  function eff(m){
+    if(m==='auto'){
+      try{return window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}catch(e){return 'light';}
+    }
+    return m;
+  }
+  function apply(){
+    var e=eff(L.mode),r=document.documentElement;
+    r.setAttribute('data-theme',e==='light'?'light':'dark');
+    r.setAttribute('data-black',e==='black'?'1':'0');
+    r.setAttribute('data-pal',L.pal);
+    r.setAttribute('data-skin',L.skin);
+    r.setAttribute('data-font',L.font);
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content',e==='black'?'#000000':(e==='dark'?'#0b0f14':'#0b1220'));
+    var html=(e==='light')?ICON.light:ICON.dark;
+    var bs=document.querySelectorAll('.theme-btn');
+    for(var i=0;i<bs.length;i++) bs[i].innerHTML=html;
+  }
+  apply();
+  window.Look={
+    get:function(){var c={};for(var k in L)c[k]=L[k];return c;},
+    eff:function(){return eff(L.mode);},
+    set:function(p,silent){
+      for(var k in D){if(p&&typeof p[k]==='string'&&p[k]) L[k]=p[k];}
+      if(MODES.indexOf(L.mode)<0) L.mode='light';
+      try{localStorage.setItem(K,JSON.stringify(L));}catch(e){}
+      apply();
+      if(!silent&&typeof window.onLookChange==='function'){try{window.onLookChange(Look.get());}catch(e){}}
+    }
   };
-  document.addEventListener('DOMContentLoaded',function(){ apply(t); });
+  window.toggleTheme=function(){Look.set({mode:eff(L.mode)==='light'?'dark':'light'});if(typeof window.renderLook==='function'&&document.getElementById('lookHost'))window.renderLook();};
+  document.addEventListener('DOMContentLoaded',apply);
+  try{
+    var mq=window.matchMedia('(prefers-color-scheme: dark)');
+    var f=function(){if(L.mode==='auto')apply();};
+    if(mq.addEventListener) mq.addEventListener('change',f); else if(mq.addListener) mq.addListener(f);
+  }catch(e){}
 })();
 </script>
 <title>WAKALA — Kitabu cha Mtaji | Goden Tech</title>
@@ -45,6 +84,11 @@ if("serviceWorker" in navigator){
 <script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
+<!-- Fonts za chaguo la Muonekano (zinapakuliwa tu zikitumika) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -62,6 +106,11 @@ if("serviceWorker" in navigator){
   --toast-bg:#0b1220;--toast-text:#fff;--dangerborder:rgba(217,45,32,.28);
   --sidebar:#0b1220;--sidebar-text:#c7cedb;--sidebar-active:rgba(255,255,255,.08);
   --r:14px;
+  --hero1:#0b1220;--hero2:#14284a;--hero3:#0f4d49;
+  --lb1:#0b1220;--lb2:#12233f;--lb3:#0f3b3a;
+  --lh1:#0b1220;--lh2:#16305e;--lh3:#1d4ed8;
+  --nt1:#0f766e;--nt2:#115e59;--navacc:#2dd4bf;
+  --ff:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
@@ -81,7 +130,7 @@ if("serviceWorker" in navigator){
   color-scheme:dark;
 }
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{font-family:var(--ff);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0;background:none;color:inherit;transition:background .15s,border-color .15s,color .15s,transform .1s}
 button:active{transform:scale(.97)}
@@ -103,7 +152,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 
 /* LOGIN */
 #authScreen{position:relative;min-height:100vh;display:grid;grid-template-columns:1fr}
-.login-brand{display:none;position:relative;overflow:hidden;background:linear-gradient(160deg,#0b1220 0%,#12233f 60%,#0f3b3a 100%);color:#fff;padding:56px;flex-direction:column;justify-content:space-between}
+.login-brand{display:none;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--lb1) 0%,var(--lb2) 60%,var(--lb3) 100%);color:#fff;padding:56px;flex-direction:column;justify-content:space-between}
 .login-brand::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 30% 30%,#000,transparent 75%);-webkit-mask-image:radial-gradient(circle at 30% 30%,#000,transparent 75%)}
 .login-brand>*{position:relative}
 .lb-logo{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
@@ -130,7 +179,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .notebook-nav.open{left:0;box-shadow:var(--shadow2)}
 .nav-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 18px}
 .nav-title{display:flex;align-items:center;gap:12px}
-.nav-terminal{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0f766e,#115e59);font-weight:800;font-size:12px}
+.nav-terminal{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,var(--nt1),var(--nt2));font-weight:800;font-size:12px}
 .nav-head h3{font-size:15px;font-weight:700;color:#fff}
 .nav-head small{color:var(--sidebar-text);font-size:11px;opacity:.75}
 .nav-close{width:34px;height:34px;border-radius:8px;color:var(--sidebar-text);display:flex;align-items:center;justify-content:center}
@@ -144,7 +193,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .nav-list{display:flex;flex-direction:column;gap:2px}
 .nav-item{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:var(--sidebar-text);font-size:13.5px;font-weight:500;text-align:left}
 .nav-item:hover{background:var(--sidebar-active);color:#fff}
-.nav-item.active{background:var(--sidebar-active);color:#fff;box-shadow:inset 2px 0 0 #2dd4bf}
+.nav-item.active{background:var(--sidebar-active);color:#fff;box-shadow:inset 2px 0 0 var(--navacc)}
 .nav-item .nav-icon{display:flex;opacity:.85}
 .nav-bottom{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
 .nav-logout{color:#fca5a5!important}
@@ -175,7 +224,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .day-badge .i{width:14px;height:14px}
 
 /* HERO */
-.hero{position:relative;overflow:hidden;padding:24px 24px 20px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#0b1220 0%,#14284a 58%,#0f4d49 100%);box-shadow:var(--shadow2)}
+.hero{position:relative;overflow:hidden;padding:24px 24px 20px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 58%,var(--hero3) 100%);box-shadow:var(--shadow2)}
 .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(120deg,transparent 30%,#000);-webkit-mask-image:linear-gradient(120deg,transparent 30%,#000);pointer-events:none}
 .hero>*{position:relative}
 .hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
@@ -270,6 +319,15 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .pdf-btn .i{width:14px;height:14px}
 .time-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:var(--bluebg);color:var(--blue);font-size:10.5px;font-weight:700}
 .time-badge .i{width:11px;height:11px}
+
+/* MADENI PRO (detail, kichujio, vikumbusho) */
+.dp-chips{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto}
+.dp-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
+.dp-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .dp-chip.on{color:#04201c}
+.dp-row{display:flex;gap:8px;margin-top:12px}
+.dp-row>*{flex:1;text-decoration:none}
+.dp-note{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--amberbg);color:var(--amber);font-size:12.5px;line-height:1.5}
 
 /* PROGRESS */
 .progress-panel{padding:18px}
@@ -373,7 +431,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .lipa-bar-inner h3{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .lipa-bar-inner small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
 .lipa-body{max-width:1120px;margin:auto;padding:18px 16px 40px}
-.hero.lipa-hero{background:linear-gradient(135deg,#0b1220 0%,#16305e 60%,#1d4ed8 130%)}
+.hero.lipa-hero{background:linear-gradient(135deg,var(--lh1) 0%,var(--lh2) 60%,var(--lh3) 130%)}
 .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
 .mini-box{background:rgba(255,255,255,.08);border-radius:10px;padding:11px 12px}
 .mini-label{font-size:10.5px;color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.06em}
@@ -423,9 +481,209 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
   .summary-grid{grid-template-columns:1fr}
   .actions{grid-template-columns:1fr}
 }
+
+/* =====================================================================
+   MUONEKANO — rangi, nyeusi kabisa, styles na fonts
+   (default = muonekano wa kawaida hapo juu; hakuna kinachobadilika
+   mpaka uchague kitu kwenye Menyu > Muonekano)
+   ===================================================================== */
+
+/* ---- Rangi: kila rangi ina hue (--h), kiasi cha tani (--s), na ukali wa rangi kuu (--as) ---- */
+:root[data-pal="blue"]{--h:217;--s:85;--as:80}
+:root[data-pal="indigo"]{--h:240;--s:70;--as:70}
+:root[data-pal="purple"]{--h:268;--s:65;--as:65}
+:root[data-pal="pink"]{--h:330;--s:75;--as:75}
+:root[data-pal="red"]{--h:355;--s:70;--as:72}
+:root[data-pal="orange"]{--h:24;--s:85;--as:88}
+:root[data-pal="gold"]{--h:43;--s:80;--as:85}
+:root[data-pal="green"]{--h:145;--s:60;--as:65}
+:root[data-pal="cyan"]{--h:190;--s:75;--as:80}
+:root[data-pal="brown"]{--h:24;--s:35;--as:45}
+:root[data-pal="slate"]{--h:215;--s:16;--as:25}
+:root[data-pal="mono"]{--h:0;--s:0;--as:0}
+
+/* Mwanga: tani ya rangi inaingia kwenye background, kadi, mistari, maandishi na sidebar */
+:root:is([data-pal="blue"],[data-pal="indigo"],[data-pal="purple"],[data-pal="pink"],[data-pal="red"],[data-pal="orange"],[data-pal="gold"],[data-pal="green"],[data-pal="cyan"],[data-pal="brown"],[data-pal="slate"],[data-pal="mono"]){
+  --accent:hsl(var(--h) calc(var(--as)*1%) 33%);
+  --accent2:hsl(var(--h) calc(var(--as)*1%) 26%);
+  --accentbg:hsl(var(--h) calc(var(--as)*.8%) 93%);
+  --bg:hsl(var(--h) calc(var(--s)*.28%) 96%);
+  --card:hsl(var(--h) calc(var(--s)*.2%) 99%);
+  --surface:hsl(var(--h) calc(var(--s)*.2%) 99%);
+  --soft:hsl(var(--h) calc(var(--s)*.3%) 93%);
+  --border:hsl(var(--h) calc(var(--s)*.25%) 89%);
+  --border2:hsl(var(--h) calc(var(--s)*.25%) 81%);
+  --text:hsl(var(--h) calc(var(--s)*.4%) 9%);
+  --muted:hsl(var(--h) calc(var(--s)*.12%) 40%);
+  --faint:hsl(var(--h) calc(var(--s)*.1%) 60%);
+  --track:hsl(var(--h) calc(var(--s)*.25%) 89%);
+  --overlay:hsl(var(--h) calc(var(--s)*.5%) 8% / .5);
+  --toast-bg:hsl(var(--h) calc(var(--s)*.4%) 9%);--toast-text:#fff;
+  --sidebar:hsl(var(--h) calc(var(--s)*.5%) 9%);
+  --sidebar-text:hsl(var(--h) calc(var(--s)*.2%) 78%);
+  --hero1:hsl(var(--h) calc(var(--s)*.5%) 8%);
+  --hero2:hsl(var(--h) calc(var(--s)*.5%) 18%);
+  --hero3:hsl(var(--h) calc(var(--s)*.6%) 22%);
+  --lb1:var(--hero1);--lb2:hsl(var(--h) calc(var(--s)*.5%) 13%);--lb3:var(--hero3);
+  --lh1:var(--hero1);--lh2:var(--hero2);--lh3:hsl(var(--h) calc(var(--as)*1%) 38%);
+  --nt1:hsl(var(--h) calc(var(--as)*1%) 33%);--nt2:hsl(var(--h) calc(var(--as)*1%) 26%);
+  --navacc:hsl(var(--h) calc(var(--as)*1%) 60%);
+}
+/* Giza */
+:root:is([data-pal="blue"],[data-pal="indigo"],[data-pal="purple"],[data-pal="pink"],[data-pal="red"],[data-pal="orange"],[data-pal="gold"],[data-pal="green"],[data-pal="cyan"],[data-pal="brown"],[data-pal="slate"],[data-pal="mono"])[data-theme="dark"]{
+  --accent:hsl(var(--h) calc(var(--as)*1%) 60%);
+  --accent2:hsl(var(--h) calc(var(--as)*1%) 72%);
+  --accentbg:hsl(var(--h) calc(var(--as)*1%) 60% / .13);
+  --bg:hsl(var(--h) calc(var(--s)*.3%) 6%);
+  --card:hsl(var(--h) calc(var(--s)*.3%) 9.5%);
+  --surface:hsl(var(--h) calc(var(--s)*.3%) 9.5%);
+  --soft:hsl(var(--h) calc(var(--s)*.3%) 12.5%);
+  --border:hsl(var(--h) calc(var(--s)*.3%) 15%);
+  --border2:hsl(var(--h) calc(var(--s)*.3%) 21%);
+  --text:hsl(var(--h) calc(var(--s)*.3%) 94%);
+  --muted:hsl(var(--h) calc(var(--s)*.1%) 68%);
+  --faint:hsl(var(--h) calc(var(--s)*.1%) 48%);
+  --track:hsl(var(--h) calc(var(--s)*.3%) 15%);
+  --overlay:rgba(0,0,0,.7);
+  --toast-bg:hsl(var(--h) calc(var(--s)*.3%) 94%);--toast-text:hsl(var(--h) calc(var(--s)*.3%) 6%);
+  --sidebar:hsl(var(--h) calc(var(--s)*.4%) 4%);
+  --sidebar-text:hsl(var(--h) calc(var(--s)*.1%) 68%);
+}
+:root[data-pal="mono"]{--accent:hsl(0 0% 14%);--accent2:#000}
+:root[data-pal="mono"][data-theme="dark"]{--accent:hsl(0 0% 88%);--accent2:#fff}
+
+/* ---- Nyeusi kabisa (AMOLED): background nyeusi 100% ---- */
+:root[data-theme="dark"][data-black="1"]{
+  --bg:#000;--card:#0a0a0a;--surface:#0a0a0a;--soft:#141414;
+  --border:#1c1c1c;--border2:#2a2a2a;--track:#1c1c1c;
+  --overlay:rgba(0,0,0,.85);--sidebar:#000;
+}
+
+/* ---- Neo (neumorphism) ---- */
+:root{--neo:color-mix(in srgb,var(--bg) 92%,#000);--nl:rgba(255,255,255,.9);--nd:rgba(70,80,100,.26)}
+:root[data-theme="dark"]{--neo:color-mix(in srgb,var(--bg) 92%,#fff);--nl:rgba(255,255,255,.045);--nd:rgba(0,0,0,.6)}
+:root[data-theme="dark"][data-black="1"]{--neo:#0c0c0c;--nl:rgba(255,255,255,.07);--nd:#000}
+:root[data-skin="neo"][data-pal]{
+  --card:var(--neo);--surface:var(--neo);
+  --soft:color-mix(in srgb,var(--neo) 93%,#000);
+  --track:color-mix(in srgb,var(--neo) 88%,#000);
+  --border:rgba(128,128,128,.14);--border2:rgba(128,128,128,.22);
+  --shadow:6px 6px 14px var(--nd),-6px -6px 14px var(--nl);
+  --shadow2:10px 10px 26px var(--nd),-8px -8px 22px var(--nl);
+  --r:20px;
+}
+:root[data-skin="neo"] body,
+:root[data-skin="neo"] .lipa-panel,
+:root[data-skin="neo"] .pin-lock,
+:root[data-skin="neo"] .gs{background:var(--neo)}
+:root[data-skin="neo"] .topbar,
+:root[data-skin="neo"] .lipa-bar{background:color-mix(in srgb,var(--neo) 88%,transparent);border-bottom-color:transparent}
+:root[data-skin="neo"] .gs-bar,
+:root[data-skin="neo"] .gs-nav{background:var(--neo);border-color:transparent}
+:root[data-skin="neo"] :is(input,select,textarea,.gs input,.gs select){background-color:var(--neo);border-color:transparent;box-shadow:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl)}
+:root[data-skin="neo"] :is(input,select,textarea):focus{box-shadow:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl),0 0 0 2px var(--accent)}
+:root[data-skin="neo"] :is(.icon-btn,.mini-btn,.secondary-btn,.pdf-btn,.dp-chip,.contact-btn,.close-btn,.phone-choices button,.pin-pad button,.gs-ib,.gs-chip,.gs-x,.gs-btn.sec){background:var(--neo);border-color:transparent;box-shadow:4px 4px 9px var(--nd),-4px -4px 9px var(--nl)}
+:root[data-skin="neo"] :is(.icon-btn,.mini-btn,.secondary-btn,.pdf-btn,.dp-chip,.contact-btn,.close-btn,.phone-choices button,.pin-pad button,.gs-ib,.gs-chip,.gs-x,.gs-btn.sec):active{box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl);transform:none}
+:root[data-skin="neo"] :is(.dp-chip.on,.gs-chip.on){background:var(--accent);color:#fff}
+:root[data-skin="neo"][data-theme="dark"] :is(.dp-chip.on,.gs-chip.on){color:#04201c}
+:root[data-skin="neo"] :is(.primary-btn,.gs-btn:not(.sec)){border:0;box-shadow:5px 5px 12px var(--nd),-4px -4px 10px var(--nl)}
+:root[data-skin="neo"] :is(.pg-tabs,.gs-seg,.progress-bar){background:var(--neo);box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)}
+:root[data-skin="neo"] :is(.pg-tab.on,.gs-seg button.on){background:var(--neo);box-shadow:3px 3px 7px var(--nd),-3px -3px 7px var(--nl)}
+:root[data-skin="neo"] :is(.gs-card,.gs-stat,.gs-row){box-shadow:var(--shadow);border-color:transparent}
+:root[data-skin="neo"] .source-icon,
+:root[data-skin="neo"] .action-icon,
+:root[data-skin="neo"] .summary-card .emoji{box-shadow:inset 2px 2px 5px var(--nd),inset -2px -2px 5px var(--nl)}
+:root[data-skin="neo"] .hero{box-shadow:var(--shadow2)}
+
+/* ---- Laini (soft & mviringo) ---- */
+:root[data-skin="soft"][data-pal]{
+  --r:24px;
+  --shadow:0 8px 24px -12px color-mix(in srgb,var(--accent) 45%,transparent);
+  --shadow2:0 18px 44px -14px color-mix(in srgb,var(--accent) 50%,transparent);
+}
+:root[data-skin="soft"] :is(input,select,textarea,.primary-btn,.secondary-btn,.phone-choices button,.gs-btn){border-radius:16px}
+:root[data-skin="soft"] :is(.icon-btn,.mini-btn,.contact-btn,.close-btn,.pdf-btn,.action-icon,.source-icon,.mini-box,.closing-status,.pending-warn,.dp-note,.pg-tabs,.gs-ib,.gs-x,.gs-seg,.gs-hint,.gs-prev,.nav-status){border-radius:14px}
+:root[data-skin="soft"] :is(.pg-tab,.gs-seg button){border-radius:11px}
+:root[data-skin="soft"] :is(.gs-card,.gs-stat,.gs-row,.gs-hero,.hero){border-radius:26px}
+:root[data-skin="soft"] .modal-box{border-radius:28px 28px 0 0}
+:root[data-skin="soft"] .gs-sheet{border-radius:28px 28px 0 0}
+@media(min-width:640px){:root[data-skin="soft"] .modal-box,:root[data-skin="soft"] .gs-sheet{border-radius:28px}}
+:root[data-skin="soft"] .toast{border-radius:16px}
+
+/* ---- Kioo (glass) ---- */
+:root[data-skin="glass"][data-pal]{
+  --card:rgba(255,255,255,.58);--surface:rgba(255,255,255,.72);--soft:rgba(255,255,255,.45);
+  --border:rgba(255,255,255,.7);--border2:rgba(120,130,150,.28);
+  --shadow:0 8px 30px -12px rgba(20,30,50,.25);--shadow2:0 18px 50px -14px rgba(20,30,50,.35);
+  --r:20px;
+  --glassbg:radial-gradient(60% 45% at 8% 0%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%),radial-gradient(50% 40% at 100% 25%,color-mix(in srgb,var(--blue) 26%,transparent),transparent 70%),radial-gradient(60% 45% at 25% 100%,color-mix(in srgb,var(--accent2) 28%,transparent),transparent 70%),var(--bg);
+}
+:root[data-skin="glass"][data-pal][data-theme="dark"]{
+  --card:rgba(255,255,255,.055);--surface:rgba(24,30,40,.78);--soft:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.18);
+  --shadow:0 8px 30px -12px rgba(0,0,0,.7);--shadow2:0 18px 50px -14px rgba(0,0,0,.8);
+}
+:root[data-skin="glass"][data-pal][data-theme="dark"][data-black="1"]{--card:rgba(255,255,255,.045);--surface:rgba(14,14,14,.85)}
+:root[data-skin="glass"] body,
+:root[data-skin="glass"] .lipa-panel,
+:root[data-skin="glass"] .pin-lock,
+:root[data-skin="glass"] .gs{background:var(--glassbg);background-attachment:fixed}
+:root[data-skin="glass"] .gs-bar{background:transparent}
+:root[data-skin="glass"] :is(.summary-card,.panel,.action-btn,.period-card,.modal-box,.loader-card,.gs-card,.gs-stat,.gs-row,.gs-nav,.gs-sheet){backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+
+/* ---- Mkali (pembe kali, mistari wazi) ---- */
+:root[data-skin="sharp"][data-pal]{
+  --r:3px;--shadow:none;--shadow2:5px 5px 0 var(--border2);
+  --border:color-mix(in srgb,var(--text) 18%,transparent);
+  --border2:color-mix(in srgb,var(--text) 38%,transparent);
+}
+:root[data-skin="sharp"] :is(input,select,textarea,.primary-btn,.secondary-btn,.icon-btn,.mini-btn,.contact-btn,.close-btn,.pdf-btn,.dp-chip,.gs-chip,.gs-ib,.gs-x,.gs-btn,.tag,.day-badge,.hero-status,.hero-actions button,.source-icon,.action-icon,.mini-box,.closing-status,.pending-warn,.dp-note,.pg-tabs,.pg-tab,.nav-item,.nav-terminal,.brand-logo,.lb-mark,.mark,.pin-ic,.modal-box,.hero,.login-brand,.toast,.loader-card,.gs-hero,.gs-card,.gs-stat,.gs-row,.gs-sheet,.gs-seg,.gs-seg button,.gs-pills span,.gs-prev,.gs-hint,.time-badge,.due-badge,.phone-choices button,.nav-status,.progress-bar,.progress-fill,.pin-pad button,.summary-card .emoji){border-radius:2px}
+:root[data-skin="sharp"] .primary-btn{text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+:root[data-skin="sharp"] .section-title h3{color:var(--text)}
+
+/* ---- Fonts: kila style ina font yake (ukichagua "Kulingana na style") ---- */
+:root[data-skin="neo"][data-font="auto"]{--ff:"Montserrat",-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-skin="soft"][data-font="auto"]{--ff:"Nunito",ui-rounded,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-skin="glass"][data-font="auto"]{--ff:"Poppins",-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-skin="sharp"][data-font="auto"]{--ff:"Space Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Font ukiichagua mwenyewe inashinda ya style */
+:root[data-font="system"]{--ff:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+:root[data-font="poppins"]{--ff:"Poppins",-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-font="nunito"]{--ff:"Nunito",ui-rounded,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-font="grotesk"]{--ff:"Space Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-font="montserrat"]{--ff:"Montserrat",-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-font="merri"]{--ff:"Merriweather",Georgia,"Times New Roman",serif}
+:root[data-font="playfair"]{--ff:"Playfair Display",Georgia,"Times New Roman",serif}
+:root[data-font="mono"]{--ff:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---- Ukurasa wa Muonekano ---- */
+.lk-sec{margin-top:24px}
+.lk-sec:first-child{margin-top:4px}
+.lk-h{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+.lk-p{font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.lk-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lk-mode{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;line-height:1.25}
+.lk-mode i{display:block;width:40px;height:26px;border-radius:7px;border:1px solid var(--border2)}
+.lk-mode.on{border-color:var(--accent);color:var(--accent);background:var(--accentbg)}
+.lk-pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.lk-pal{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);font-size:11.5px;font-weight:600;color:var(--text);text-align:center;line-height:1.25}
+.lk-pal i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.lk-pal.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+.lk-list{display:grid;gap:8px}
+.lk-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);text-align:left;width:100%}
+.lk-opt b{display:block;font-size:14px}
+.lk-opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+.lk-opt.on{border-color:var(--accent);background:var(--accentbg)}
+.lk-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0}
+.lk-opt.on .lk-dot{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 45%,transparent 50%)}
+.lk-fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lk-font{padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);text-align:left}
+.lk-font b{display:block;font-size:17px;margin-bottom:3px}
+.lk-font small{color:var(--muted);font-size:11.5px;font-family:var(--ff)}
+.lk-font.on{border-color:var(--accent);background:var(--accentbg)}
+@media(max-width:360px){.lk-modes{grid-template-columns:1fr 1fr}.lk-fonts{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 
 <!-- ICON SPRITE -->
@@ -442,6 +700,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3a4 4 0 0 0 4-4C21.3 6.1 17.2 2 12 2z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
@@ -577,6 +836,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 
     <div class="nav-section-label">Usalama na Data</div>
     <div class="nav-list">
+      <button class="nav-item" onclick="openPage('theme')"><span class="nav-icon"><svg class="i"><use href="#i-palette"/></svg></span>Muonekano (Rangi na Style)</button>
       <button class="nav-item" onclick="backupData()"><span class="nav-icon"><svg class="i"><use href="#i-download"/></svg></span>Pakua Backup (Data)</button>
       <button class="nav-item" onclick="closeNavigator();pinSetup()"><span class="nav-icon"><svg class="i"><use href="#i-lock"/></svg></span>Weka / Badilisha PIN</button>
       <button class="nav-item" onclick="closeNavigator();pinRemove()"><span class="nav-icon"><svg class="i"><use href="#i-close"/></svg></span>Ondoa PIN</button>
@@ -755,13 +1015,14 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 <div id="pg-debts" class="lipa-panel subpage hidden">
   <div class="lipa-bar"><div class="lipa-bar-inner">
     <button class="icon-btn" title="Rudi" onclick="closePage()"><svg class="i"><use href="#i-back"/></svg></button>
-    <h3>Madeni<small>Watu wanaokudai, simu na SMS</small></h3>
+    <h3>Madeni<small>Watu ninaowadai, simu na SMS</small></h3>
   </div></div>
   <div class="lipa-body">
     <section id="debts" class="section">
       <div class="section-title"><h3>Madeni</h3><button class="secondary-btn" onclick="addDebt()"><svg class="i"><use href="#i-plus"/></svg>Ongeza</button></div>
       <div id="debtsBar" class="debt-bar"></div>
       <input id="debtSearch" class="input" type="search" placeholder="Tafuta kwa jina, namba au maelezo..." oninput="ui.debtQ=this.value;renderDebts()">
+      <div id="debtChips" class="dp-chips"></div>
       <div class="wk-sortbar" data-sort="debts"></div>
       <div id="debtsList" class="panel"></div>
     </section>
@@ -815,6 +1076,15 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
     </section>
   </div>
 </div>
+<div id="pg-theme" class="lipa-panel subpage hidden">
+  <div class="lipa-bar"><div class="lipa-bar-inner">
+    <button class="icon-btn" title="Rudi" onclick="closePage()"><svg class="i"><use href="#i-back"/></svg></button>
+    <h3>Muonekano<small>Mandhari, rangi, style na font</small></h3>
+  </div></div>
+  <div class="lipa-body">
+    <div id="lookHost"></div>
+  </div>
+</div>
 
 <!-- MODAL -->
 <div id="modal" class="modal hidden">
@@ -866,7 +1136,7 @@ let state={initialized:false,mainCapital:0,networks:[],banks:[],cash:0,cashPendi
   lipa:{loaded:false,periodStart:"",entries:[],closings:[]}};
 let currentUser=null;
 let autoCloseTimer=null;
-let ui={increaseType:"commission",autoClosing:false,debtQ:"",showPaidDebts:false};
+let ui={increaseType:"commission",autoClosing:false,debtQ:"",showPaidDebts:false,debtF:"all"};
 
 /* ================= HELPERS ================= */
 const $=id=>document.getElementById(id);
@@ -990,6 +1260,7 @@ async function loadData(){
       state.cash=Number(data.cash||0);
       state.cashPending=Boolean(data.cashPending);
       currentUser.userData=data;
+      lookFromCloud(data.appearance);
     }
 
     const names=["networks","banks","debts","expenses","increases","closings"];
@@ -1728,6 +1999,7 @@ async function updateCash(value){
 /* ================= DEBTS ================= */
 // "amount" ni KIASI KILICHOBAKI (ndicho kinachohesabiwa kwenye Jumla Iliyopo).
 // Malipo ya sehemu yanahifadhiwa kwenye "payments"; deni likifika sifuri linawekwa paid:true.
+// "topups" = kiasi cha ziada alichokopeshwa tena; "reminders" = SMS/WhatsApp zilizotumwa.
 // Namba za simu zinasafishwa kuwa +255..., na dueDate inaonyesha madeni yaliyochelewa.
 
 /* ---- Namba ya simu ---- */
@@ -1820,6 +2092,15 @@ function dueInfo(x){
   return {cls:"due-ok",late:false,text:"Kulipa: "+formatDateSwahili(x.dueDate)};
 }
 function debtPaidSum(x){return (x.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0);}
+// Kiasi cha ziada alichoongezewa (kopesha tena) na jumla ya deni la awali + ziada
+function debtTopupSum(x){return (x.topups||[]).reduce((s,t)=>s+Number(t.amount||0),0);}
+function debtOrig(x){return Number(x.originalAmount||0)||(Number(x.amount||0)+debtPaidSum(x));}
+// Madeni mengine ambayo hayajalipwa ya mtu huyo huyo (kwa namba ya simu)
+function debtOthersOf(x){
+  if(!x.phone) return [];
+  const k=phoneKey(x.phone);
+  return state.debts.filter(d=>!d.paid&&d.id!==x.id&&d.phone&&phoneKey(d.phone)===k);
+}
 
 /* ---- Orodha ---- */
 function renderDebtsBar(active){
@@ -1833,15 +2114,31 @@ function renderDebtsBar(active){
     <div class="summary-card"><small>Yaliyochelewa (${late.length})</small><strong style="color:${late.length?"var(--red)":"inherit"}">${fmt(sum(late))}</strong></div>`;
 }
 
+// Vitufe vya kichujio: Yote / Yaliyochelewa / Yanaisha wiki hii
+function weekEndIso(){return isoOf(new Date(Date.now()+7*86400000));}
+function setDebtF(f){ui.debtF=f;renderDebts();}
+function renderDebtChips(active){
+  const box=$("debtChips");
+  if(!box) return;
+  const t=today(),wk=weekEndIso();
+  const nLate=active.filter(x=>x.dueDate&&x.dueDate<t).length;
+  const nWeek=active.filter(x=>x.dueDate&&x.dueDate>=t&&x.dueDate<=wk).length;
+  const f=ui.debtF||"all";
+  box.innerHTML=[["all","Yote ("+active.length+")"],["late","Yaliyochelewa ("+nLate+")"],["week","Yanaisha wiki hii ("+nWeek+")"]]
+    .map(c=>`<button class="dp-chip${f===c[0]?" on":""}" onclick="setDebtF('${c[0]}')">${c[1]}</button>`).join("");
+}
+
 function debtRowActive(x){
   const ph=cleanPhone(x.phone);
   const paidSum=debtPaidSum(x);
-  const orig=Number(x.originalAmount||0)||(Number(x.amount||0)+paidSum);
+  const orig=debtOrig(x);
   const due=dueInfo(x);
+  const rem=x.reminders||[];
   const type=(x.date?escapeHTML(formatDateSwahili(x.date)):"Deni")
     +(x.phone?" · "+escapeHTML(x.phone):"")
     +(x.note?" · "+escapeHTML(x.note):"");
   const extra=(paidSum>0?`<div class="source-type">Amelipa ${fmt(paidSum)} kati ya ${fmt(orig)}</div>`:"")
+    +(rem.length?`<div class="source-type">Kumbusho ${rem.length} · ya mwisho ${escapeHTML(formatDateSwahili(rem[rem.length-1].date))}</div>`:"")
     +(due?`<div><span class="due-badge ${due.cls}">${ic("clock",11)}${due.text}</span></div>`:"");
   const contact=ph?`<a class="mini-btn call-btn" href="tel:${ph}" title="Piga simu">${ic("call")}</a>`
     +`<button class="mini-btn sms-btn" onclick="openDebtSms('${x.id}','sms')" title="Tuma SMS">${ic("sms")}</button>`
@@ -1849,7 +2146,7 @@ function debtRowActive(x){
   return `
     <div class="source-row debt-row${due&&due.late?" late":""}">
       <div class="source-icon">${ic("file")}</div>
-      <div class="source-info"><div class="source-name">${escapeHTML(x.name)}</div><div class="source-type">${type}</div>${extra}</div>
+      <div class="source-info" style="cursor:pointer" onclick="openDebtDetail('${x.id}')"><div class="source-name">${escapeHTML(x.name)}</div><div class="source-type">${type}</div>${extra}</div>
       <div class="source-balance">${fmt(x.amount)}</div>
       <div class="source-actions">
         ${contact}
@@ -1861,15 +2158,14 @@ function debtRowActive(x){
 }
 
 function debtRowPaid(x){
-  const paidSum=debtPaidSum(x);
-  const orig=Number(x.originalAmount||0)||paidSum;
+  const orig=debtOrig(x);
   return `
     <div class="source-row debt-row paid">
       <div class="source-icon">${ic("check")}</div>
-      <div class="source-info"><div class="source-name">${escapeHTML(x.name)}</div><div class="source-type">Limelipwa${x.paidAt?" · "+escapeHTML(formatDateSwahili(x.paidAt)):""}${x.phone?" · "+escapeHTML(x.phone):""}</div></div>
+      <div class="source-info" style="cursor:pointer" onclick="openDebtDetail('${x.id}')"><div class="source-name">${escapeHTML(x.name)}</div><div class="source-type">Limelipwa${x.paidAt?" · "+escapeHTML(formatDateSwahili(x.paidAt)):""}${x.phone?" · "+escapeHTML(x.phone):""}</div></div>
       <div class="source-balance" style="color:var(--green)">${fmt(orig)}</div>
       <div class="source-actions">
-        <button class="mini-btn" onclick="openDebtPay('${x.id}')" title="Historia ya malipo">${ic("list")}</button>
+        <button class="mini-btn" onclick="openDebtDetail('${x.id}')" title="Detail">${ic("list")}</button>
         <button class="mini-btn danger-btn" onclick="removeDebt('${x.id}')" title="Futa">${ic("trash")}</button>
       </div>
     </div>`;
@@ -1880,6 +2176,7 @@ function renderDebts(){
   const active=state.debts.filter(x=>!x.paid);
   const paidList=state.debts.filter(x=>x.paid);
   renderDebtsBar(active);
+  renderDebtChips(active);
   if(!state.debts.length){
     el.innerHTML=emptyBlock("file","Hakuna deni lililohifadhiwa.<br>Bonyeza <b>Ongeza</b> kuanza.");
     return;
@@ -1890,10 +2187,12 @@ function renderDebts(){
     ||String(x.note||"").toLowerCase().includes(q)
     ||String(x.phone||"").toLowerCase().includes(q)
     ||(phoneKey(q).length>=3&&phoneKey(x.phone).includes(phoneKey(q)));
-  const shown=sortList("debts",active.filter(match));
+  const f=ui.debtF||"all",t=today(),wk=weekEndIso();
+  const passF=x=>f==="all"||(f==="late"&&x.dueDate&&x.dueDate<t)||(f==="week"&&x.dueDate&&x.dueDate>=t&&x.dueDate<=wk);
+  const shown=sortList("debts",active.filter(x=>match(x)&&passF(x)));
   let html=shown.length
     ?shown.map(debtRowActive).join("")
-    :emptyBlock("file",q?"Hakuna deni linalolingana na utafutaji.":"Hakuna deni linalodaiwa kwa sasa.");
+    :emptyBlock("file",q?"Hakuna deni linalolingana na utafutaji.":(f==="all"?"Hakuna deni linalodaiwa kwa sasa.":"Hakuna deni kwenye kichujio hiki."));
   if(paidList.length){
     html+=`<div class="source-row" style="justify-content:center"><button class="secondary-btn" onclick="toggleDebtPaid()">${ui.showPaidDebts?"Ficha":"Onesha"} yaliyolipwa (${paidList.length})</button></div>`;
     if(ui.showPaidDebts) html+=paidList.filter(match).sort((a,b)=>_d(b.paidAt,a.paidAt)).map(debtRowPaid).join("");
@@ -1901,6 +2200,166 @@ function renderDebts(){
   el.innerHTML=html;
 }
 function toggleDebtPaid(){ui.showPaidDebts=!ui.showPaidDebts;renderDebts();}
+
+/* ---- DETAIL KAMILI YA DENI (bonyeza jina la mtu kwenye orodha) ---- */
+function openDebtDetail(id){
+  const x=state.debts.find(d=>d.id===id);
+  if(!x) return;
+  const paidSum=debtPaidSum(x);
+  const rem=Number(x.amount||0);
+  const orig=debtOrig(x);
+  const tops=x.topups||[];
+  const first=orig-debtTopupSum(x);
+  const pct=orig>0?Math.min(100,Math.round(paidSum/orig*100)):0;
+  const due=dueInfo(x);
+  const ph=cleanPhone(x.phone);
+  const age=x.date?daysBetween(x.date,today()):0;
+  const pays=[...(x.payments||[])].sort((a,b)=>_d(b.date,a.date)||_d(b.time,a.time));
+  const rems=x.reminders||[];
+  const others=debtOthersOf(x);
+  const othersSum=others.reduce((s,d)=>s+Number(d.amount||0),0);
+
+  const histPay=pays.length?pays.map(p=>`
+    <div class="closing-row"><span>${escapeHTML(formatDateSwahili(p.date))} ${escapeHTML(p.time||"")}${p.note?" · "+escapeHTML(p.note):""}</span>
+    <strong class="amount-in">+${fmt(p.amount)}</strong></div>`).join("")
+    :`<div class="list-meta" style="padding:6px 0">Hajalipa chochote bado.</div>`;
+  const histTop=tops.length?`
+    <div class="section-title" style="margin:14px 0 4px"><h3>Aliyoongezewa (${tops.length})</h3></div>`
+    +tops.slice().reverse().map(t=>`
+    <div class="closing-row"><span>${escapeHTML(formatDateSwahili(t.date))}${t.note?" · "+escapeHTML(t.note):""}</span>
+    <strong class="amount-out">+${fmt(t.amount)}</strong></div>`).join(""):"";
+  const histRem=rems.length?`
+    <div class="section-title" style="margin:14px 0 4px"><h3>Vikumbusho (${rems.length})</h3></div>`
+    +rems.slice().reverse().slice(0,5).map(r=>`
+    <div class="closing-row"><span>${escapeHTML(formatDateSwahili(r.date))} ${escapeHTML(r.time||"")}</span><strong>${r.ch==="wa"?"WhatsApp":"SMS"}</strong></div>`).join(""):"";
+
+  const contact=ph?`
+    <div class="dp-row">
+      <a class="secondary-btn" href="tel:${ph}">${ic("call")}Piga</a>
+      <button class="secondary-btn" onclick="closeModal();openDebtSms('${id}','sms')">${ic("sms")}SMS</button>
+      <button class="secondary-btn" onclick="closeModal();openDebtSms('${id}','wa')">${ic("wa")}WhatsApp</button>
+    </div>`:"";
+  const payBtn=x.paid?`<div class="closing-status status-ok" style="margin-top:12px">DENI LIMELIPWA KIKAMILIFU</div>`
+    :`<button class="primary-btn" style="margin-top:12px" onclick="closeModal();openDebtPay('${id}')">${ic("coin")}Ingiza Malipo</button>`;
+
+  openModal("Deni la "+x.name,`
+    <div class="closing-card" style="padding:0 0 4px">
+      <div class="closing-row"><span>Alikopa mwanzoni</span><strong>${fmt(first)}</strong></div>
+      ${tops.length?`<div class="closing-row"><span>Aliyoongezewa</span><strong class="amount-out">+${fmt(debtTopupSum(x))}</strong></div>`:""}
+      <div class="closing-row"><span>Jumla ya deni</span><strong>${fmt(orig)}</strong></div>
+      <div class="closing-row"><span>Amelipa jumla</span><strong class="amount-in">${fmt(paidSum)}</strong></div>
+      <div class="closing-row"><span>Kilichobaki</span><strong style="color:${rem>0?"var(--red)":"var(--green)"}">${fmt(rem)}</strong></div>
+    </div>
+    <div class="progress-info" style="margin-top:12px"><span>Amelipa</span><strong>${pct}%</strong></div>
+    <div class="progress-bar"><div class="progress-fill perfect" style="width:${pct}%"></div></div>
+    <div class="closing-card" style="padding:12px 0 0">
+      <div class="closing-row"><span>Namba ya simu</span><strong>${escapeHTML(x.phone||"-")}</strong></div>
+      <div class="closing-row"><span>Tarehe ya deni</span><strong>${escapeHTML(formatDateSwahili(x.date))}${!x.paid&&age>0?" (siku "+age+")":""}</strong></div>
+      <div class="closing-row"><span>Tarehe ya kulipa</span><strong>${x.dueDate?escapeHTML(formatDateSwahili(x.dueDate)):"-"}</strong></div>
+      ${due?`<div class="closing-row"><span>Hali</span><span class="due-badge ${due.cls}">${due.text}</span></div>`:""}
+      ${x.paid&&x.paidAt?`<div class="closing-row"><span>Alimaliza kulipa</span><strong>${escapeHTML(formatDateSwahili(x.paidAt))}</strong></div>`:""}
+      <div class="closing-row"><span>Maelezo</span><strong style="text-align:right;max-width:60%">${escapeHTML(x.note||"-")}</strong></div>
+    </div>
+    ${others.length?`<div class="dp-note"><b>Mtu huyu ana madeni mengine ${others.length}</b> (${fmt(othersSum)}). Jumla yote anayodaiwa: <b>${fmt(rem+othersSum)}</b>.</div>`:""}
+    <div class="section-title" style="margin:14px 0 4px"><h3>Historia ya malipo (${pays.length})</h3></div>${histPay}
+    ${histTop}${histRem}
+    ${payBtn}${contact}
+    <div class="dp-row">
+      <button class="secondary-btn" onclick="closeModal();openDebtTopUp('${id}')">${ic("plus")}Kopesha tena</button>
+      <button class="secondary-btn" onclick="debtStatement('${id}')">${ic("download")}Statement PDF</button>
+    </div>
+    <div class="dp-row">
+      <button class="secondary-btn" onclick="closeModal();editDebt('${id}')">${ic("edit")}Rekebisha</button>
+      <button class="secondary-btn" style="color:var(--red)" onclick="closeModal();removeDebt('${id}')">${ic("trash")}Futa</button>
+    </div>`);
+}
+
+/* ---- KOPESHA TENA (ongeza kiasi kwenye deni lile lile) ---- */
+function openDebtTopUp(id){
+  const x=state.debts.find(d=>d.id===id);
+  if(!x) return;
+  openModal("Kopesha tena — "+x.name,`
+    <div class="list-meta" style="margin-bottom:12px">Deni la sasa: <b>${fmt(x.amount)}</b>. Kiasi utakachoweka kitaongezwa kwenye deni hili.</div>
+    <div class="field"><label>Kiasi cha ziada</label><input id="topAmt" class="input" type="number" min="1" inputmode="numeric" placeholder="Mfano 10000"></div>
+    <div class="field"><label>Tarehe</label><input id="topDate" class="input" type="date" value="${today()}"></div>
+    <div class="field"><label>Maelezo (si lazima)</label><input id="topNote" class="input" placeholder="Mfano Alichukua float tena"></div>
+    <button class="primary-btn" onclick="saveDebtTopUp('${id}')">Hifadhi</button>
+    <div class="list-meta" style="margin-top:10px;text-align:center">Kumbuka kutoa pesa hiyo kwenye Cash, Mtandao au Benki ili Jumla Iliyopo isibaki sawa kimakosa.</div>`);
+}
+async function saveDebtTopUp(id){
+  const x=state.debts.find(d=>d.id===id);
+  if(!x) return;
+  const amt=Number($("topAmt").value||0);
+  const date=$("topDate").value||today();
+  const note=$("topNote").value.trim();
+  if(!amt||amt<=0){alert("Weka kiasi sahihi.");return;}
+  const upd={
+    amount:Number(x.amount||0)+amt,
+    originalAmount:debtOrig(x)+amt,
+    topups:[...(x.topups||[]),{amount:amt,date:date,note:note}],
+    paid:false,
+    updatedAt:TS()
+  };
+  if(x.paid) upd.paidAt=firebase.firestore.FieldValue.delete();
+  showLoading();
+  try{
+    await collectionRef("debts").doc(id).set(upd,{merge:true});
+    closeModal();await loadData();
+    toast("Deni limeongezwa. Jumla sasa: "+fmt(upd.amount));
+  }catch(error){
+    alert("Imeshindikana: "+errorMessage(error));
+  }finally{hideLoading();}
+}
+
+/* ---- STATEMENT YA PDF KWA MTU MMOJA ---- */
+function debtStatement(id){
+  const x=state.debts.find(d=>d.id===id);
+  if(!x) return;
+  if(!window.jspdf){alert("PDF library haijapakia. Hakikisha internet ipo kisha jaribu tena.");return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:"portrait",unit:"pt",format:"a4"});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  let y=45;
+  const T=(v,xx,yy,s,b)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(s||10);doc.text(String(v),xx,yy);};
+  const R=(v,yy,s,b)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(s||10);doc.text(String(v),W-50,yy,{align:"right"});};
+  const line=()=>{doc.setDrawColor(210,220,214);doc.line(40,y,W-40,y);y+=14;};
+  const chk=()=>{if(y>H-65){doc.addPage();y=45;}};
+
+  const orig=debtOrig(x),paidSum=debtPaidSum(x),rem=Number(x.amount||0);
+  const ev=[{date:x.date||"",sort:"0",label:"Deni la awali",debit:orig-debtTopupSum(x),credit:0}];
+  (x.topups||[]).forEach(t=>ev.push({date:t.date||"",sort:"1",label:"Ameongezewa"+(t.note?" - "+t.note:""),debit:Number(t.amount||0),credit:0}));
+  (x.payments||[]).forEach(p=>ev.push({date:p.date||"",sort:"2"+(p.time||""),label:"Malipo"+(p.note?" - "+p.note:""),debit:0,credit:Number(p.amount||0)}));
+  ev.sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.sort).localeCompare(String(b.sort)));
+
+  T("GODEN TECH",40,y,10,true);y+=16;
+  T("WAKALA",40,y,22,true);y+=17;
+  T("STATEMENT YA DENI",40,y,11,true);y+=17;
+  T("Jina: "+x.name,40,y,10,true);y+=14;
+  if(x.phone){T("Simu: "+x.phone,40,y,9);y+=13;}
+  T("Imetolewa: "+formatDateSwahili(today()),40,y,9);y+=16;
+  line();
+  T("Deni la jumla:",50,y,9);R(fmt(orig),y,9,true);y+=15;
+  T("Amelipa:",50,y,9);R(fmt(paidSum),y,9,true);y+=15;
+  T("Kilichobaki:",50,y,10,true);R(fmt(rem),y,10,true);y+=20;
+  line();
+  T("HISTORIA",40,y,12,true);y+=18;
+  let run=0;
+  ev.forEach(e=>{
+    chk();
+    run+=e.debit-e.credit;
+    T(formatDateSwahili(e.date)+"  "+e.label,50,y,8);
+    T((e.debit?"+"+fmt(e.debit):"-"+fmt(e.credit)),340,y,8,true);
+    R("Baki "+fmt(run),y,8,false);
+    y+=14;
+  });
+  const pages=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pages;i++){
+    doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(7);
+    doc.text("Goden Tech • godenvegula@gmail.com",40,H-30);
+    doc.text("Ukurasa "+i+" / "+pages,W-100,H-25);
+  }
+  doc.save("Deni_"+String(x.name||"mteja").replace(/[^\w]+/g,"_")+"_"+today()+".pdf");
+}
 
 /* ---- SMS / WhatsApp ---- */
 function debtMsgText(x){
@@ -1925,7 +2384,12 @@ function sendDebtMsg(id,ch){
   if(!x) return;
   const body=$("smsText").value.trim();
   if(!body){alert("Andika ujumbe.");return;}
+  // Hifadhi rekodi ya kikumbusho (tarehe, saa na njia)
+  const entry={date:today(),time:nowTime(),ch:ch==="wa"?"wa":"sms"};
+  x.reminders=[...(x.reminders||[]),entry];
+  collectionRef("debts").doc(id).set({reminders:x.reminders,updatedAt:TS()},{merge:true}).catch(e=>console.error("reminder:",e));
   closeModal();
+  renderDebts();
   if(ch==="wa"){
     const url="https://wa.me/"+normPhone(x.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(body);
     if(!window.open(url,"_blank")) window.location.href=url;
@@ -1959,7 +2423,7 @@ async function saveDebt(){
   if(!checkPhoneBeforeSave(phone,null)) return;
   showLoading();
   try{
-    await collectionRef("debts").add({name:name,phone:phone,amount:amount,originalAmount:amount,payments:[],paid:false,note:note,date:date,dueDate:dueDate,createdAt:TS()});
+    await collectionRef("debts").add({name:name,phone:phone,amount:amount,originalAmount:amount,payments:[],topups:[],reminders:[],paid:false,note:note,date:date,dueDate:dueDate,createdAt:TS()});
     closeModal();await loadData();toast("Deni limeongezwa.");
   }catch(error){
     alert("Imeshindikana kuhifadhi: "+errorMessage(error));
@@ -3003,6 +3467,98 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="Backspace") pinBack();
 });
 
+/* ================= MUONEKANO (rangi, mandhari, style, font) ================= */
+// Mantiki ya Look iko juu kabisa (kichwani) ili itumike kabla ya ukurasa kuchorwa.
+// Hapa kuna ukurasa wa kuchagua, na kuhifadhi kwenye akaunti (field "appearance").
+const LOOK_MODES=[
+  ["light","Mwanga","#f5f6f8"],
+  ["dark","Giza","#111720"],
+  ["black","Nyeusi Kabisa","#000000"],
+  ["auto","Otomatiki","linear-gradient(90deg,#f5f6f8 50%,#111720 50%)"]
+];
+// [key, jina, hue, tani, ukali wa rangi kuu]
+const LOOK_PALS=[
+  ["default","Kawaida"],
+  ["blue","Bluu",217,85,80],
+  ["indigo","Indigo",240,70,70],
+  ["purple","Zambarau",268,65,65],
+  ["pink","Waridi",330,75,75],
+  ["red","Nyekundu",355,70,72],
+  ["orange","Chungwa",24,85,88],
+  ["gold","Dhahabu",43,80,85],
+  ["green","Kijani",145,60,65],
+  ["cyan","Samawati",190,75,80],
+  ["brown","Kahawia",24,35,45],
+  ["slate","Kijivu-Bluu",215,16,25],
+  ["mono","Nyeusi-Nyeupe",0,0,0]
+];
+const LOOK_SKINS=[
+  ["default","Kawaida","Muonekano wa sasa wa WAKALA (default)."],
+  ["neo","Neo","Neumorphism: kadi na vitufe vinaonekana kuvimba kwa vivuli laini."],
+  ["soft","Laini","Pembe za mviringo kubwa, vivuli laini na font ya mviringo."],
+  ["glass","Kioo","Kadi za vioo zenye ukungu juu ya mandhari yenye mwanga wa rangi."],
+  ["sharp","Mkali","Pembe kali, mistari wazi, hisia ya kiufundi ya kisasa."]
+];
+const LOOK_FONTS=[
+  ["auto","Kulingana na style",""],
+  ["system","Mfumo wa simu","-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif"],
+  ["poppins","Poppins","'Poppins',sans-serif"],
+  ["nunito","Nunito","'Nunito',sans-serif"],
+  ["grotesk","Space Grotesk","'Space Grotesk',sans-serif"],
+  ["montserrat","Montserrat","'Montserrat',sans-serif"],
+  ["merri","Merriweather","'Merriweather',Georgia,serif"],
+  ["playfair","Playfair Display","'Playfair Display',Georgia,serif"],
+  ["mono","JetBrains Mono","'JetBrains Mono',ui-monospace,monospace"]
+];
+function lookSwatch(p){
+  if(p[0]==="default") return "#0f766e";
+  return "hsl("+p[2]+" "+p[4]+"% "+(p[4]===0?"22":"42")+"%)";
+}
+function renderLook(){
+  const host=$("lookHost");
+  if(!host||!window.Look) return;
+  const L=Look.get();
+  host.innerHTML=
+    '<div class="lk-sec"><div class="lk-h">Mandhari</div>'+
+      '<div class="lk-p">Nyeusi Kabisa inafaa simu za AMOLED: background ni nyeusi 100%.</div>'+
+      '<div class="lk-modes">'+LOOK_MODES.map(m=>
+        '<button class="lk-mode'+(L.mode===m[0]?' on':'')+'" onclick="lk({mode:\''+m[0]+'\'})"><i style="background:'+m[2]+'"></i>'+m[1]+'</button>').join("")+
+      '</div></div>'+
+    '<div class="lk-sec"><div class="lk-h">Rangi</div>'+
+      '<div class="lk-p">Rangi ukiichagua, tani ya app nzima inabadilika: background, kadi, sidebar, kichwa cha mtaji na vitufe.</div>'+
+      '<div class="lk-pals">'+LOOK_PALS.map(p=>
+        '<button class="lk-pal'+(L.pal===p[0]?' on':'')+'" onclick="lk({pal:\''+p[0]+'\'})"><i style="background:'+lookSwatch(p)+'"></i>'+p[1]+'</button>').join("")+
+      '</div></div>'+
+    '<div class="lk-sec"><div class="lk-h">Style (muonekano)</div>'+
+      '<div class="lk-p">Style inabadilisha umbo la kadi na vitufe, vivuli na font. Kazi za app zinabaki zile zile.</div>'+
+      '<div class="lk-list">'+LOOK_SKINS.map(s=>
+        '<button class="lk-opt'+(L.skin===s[0]?' on':'')+'" onclick="lk({skin:\''+s[0]+'\'})"><span class="lk-dot"></span><span><b>'+s[1]+'</b><small>'+s[2]+'</small></span></button>').join("")+
+      '</div></div>'+
+    '<div class="lk-sec"><div class="lk-h">Font</div>'+
+      '<div class="lk-p">"Kulingana na style" inatumia font ya style uliyochagua. Ukichagua font hapa, inashinda.</div>'+
+      '<div class="lk-fonts">'+LOOK_FONTS.map(f=>
+        '<button class="lk-font'+(L.font===f[0]?' on':'')+'" onclick="lk({font:\''+f[0]+'\'})"><b'+(f[2]?' style="font-family:'+f[2]+'"':'')+'>'+(f[0]==="auto"?"Aa":"Aa 123")+'</b><small>'+f[1]+'</small></button>').join("")+
+      '</div></div>'+
+    '<div class="lk-sec"><button class="secondary-btn" style="width:100%" onclick="lkReset()">'+ic("back")+'Rudisha Rangi, Style na Font za Kawaida</button></div>';
+}
+function lk(p){Look.set(p);renderLook();}
+function lkReset(){
+  if(!confirm("Rudisha rangi, style na font za kawaida?\n\n(Mandhari ya Mwanga/Giza haitabadilika.)")) return;
+  Look.set({pal:"default",skin:"default",font:"auto"});
+  renderLook();
+  toast("Muonekano wa kawaida umerudishwa.");
+}
+// Kila mabadiliko yanahifadhiwa kwenye akaunti ili yaonekane kwenye simu nyingine
+window.onLookChange=function(L){
+  if(currentUser){userRef().set({appearance:L},{merge:true}).catch(function(e){console.error("appearance:",e);});}
+};
+// Simu mpya isiyo na mpangilio wa ndani: chukua ule wa akaunti
+function lookFromCloud(a){
+  try{
+    if(a&&typeof a==="object"&&!localStorage.getItem("wk-look")) Look.set(a,true);
+  }catch(e){}
+}
+
 /* ================= MODAL ================= */
 function openModal(title,content){
   $("modalTitle").textContent=title;
@@ -3031,6 +3587,7 @@ function openPage(name,sub){
   document.querySelectorAll(".subpage").forEach(x=>x.classList.add("hidden"));
   document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
   if(name==="miamala") miamalaTab(sub||"expenses");
+  if(name==="theme") renderLook();
   el.classList.remove("hidden");
   el.scrollTop=0;
   document.body.style.overflow="hidden";
@@ -3165,7 +3722,7 @@ const CSS=`
 .gs-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .gs-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 :root[data-theme="dark"] .gs-chip.on{color:#04201c}
-.gs-hero{border-radius:18px;padding:20px 20px 16px;color:#fff;background:linear-gradient(135deg,#0b1220 0%,#14284a 58%,#0f4d49 100%);margin-bottom:12px}
+.gs-hero{border-radius:18px;padding:20px 20px 16px;color:#fff;background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 58%,var(--hero3) 100%);margin-bottom:12px}
 .gs-hero small{display:block;color:rgba(255,255,255,.65);font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
 .gs-hero .big{font-size:32px;font-weight:700;letter-spacing:-.03em;margin-top:4px;word-break:break-word}
 .gs-hero .neg{color:#fca5a5}
