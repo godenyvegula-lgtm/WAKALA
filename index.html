@@ -1359,7 +1359,7 @@ async function checkAutomaticDailyClosing(){
     if(currentUser.userData) currentUser.userData.lastActiveDay=currentDay;
     return;
   }
-  if(lastDay===currentDay) return;
+  if(lastDay>=currentDay) return; // tarehe ya mbele (simu yenye tarehe isiyo sahihi) haifungi kitu
 
   ui.autoClosing=true;
   try{
@@ -1429,7 +1429,13 @@ function startAutoCloseWatcher(){
   autoCloseTimer=setInterval(async()=>{
     if(!currentUser) return;
     try{
-      await checkAutomaticDailyClosing();
+      // Siku ikionekana imebadilika, soma data mpya kutoka server KWANZA:
+      // huenda simu/tab nyingine imeshafungua siku na kuingiza hesabu za leo.
+      const lastDay=currentUser.userData?.lastActiveDay||"";
+      if(state.initialized&&lastDay&&lastDay<today()){
+        if(navigator.onLine) await loadData();
+        return;
+      }
       render();
     }catch(error){console.error("Daily watcher:",error);}
   },30000);
