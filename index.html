@@ -682,6 +682,35 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .lk-font small{color:var(--muted);font-size:11.5px;font-family:var(--ff)}
 .lk-font.on{border-color:var(--accent);background:var(--accentbg)}
 @media(max-width:360px){.lk-modes{grid-template-columns:1fr 1fr}.lk-fonts{grid-template-columns:1fr}}
+
+/* DASHBOARD MPYA: indicator kushoto, Mtaji Mkuu kulia */
+.dash-card{padding:16px 14px}
+.dash-top{display:flex;align-items:center;gap:12px;scroll-margin-top:80px}
+.dash-ind{width:112px;flex-shrink:0;min-width:0}
+.dash-main{flex:1;min-width:0}
+.dash-main>small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.dash-capital{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere}
+.dash-capital.long{font-size:21px}
+.dash-main .closing-status{margin-top:8px;padding:7px 9px;text-align:left;font-size:11.5px}
+.dash-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.dash-actions button{padding:9px;font-size:12.5px}
+.dash-summary{margin-top:14px}
+.dash-row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;border-bottom:1px solid var(--border);text-align:left}
+.dash-row:last-child{border-bottom:0}
+.dash-row>span{color:var(--muted)}
+.dash-row strong{font-size:15px;text-align:right}
+.dash-row.total{background:var(--soft)}
+.dash-row.total span{color:var(--text);font-weight:600}
+.dash-row.total small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.dash-close{margin-top:14px;padding:15px;border-radius:999px}
+.dash-ind .ind-slide{min-height:112px;padding:0;align-items:center}
+.dash-ind .ind-svg{width:112px;height:auto}
+.dash-ind .ind-ring-wrap{width:112px;height:112px}
+.dash-ind .ind-ring-txt b{font-size:22px}
+.dash-ind .ind-gauge-pct{font-size:16px;margin-top:0}
+.dash-ind .ind-dots{gap:5px;margin-top:8px}
+.dash-ind .ind-dots button{width:6px;height:6px}
+.dash-ind .ind-dots button.on{width:16px}
 </style>
 </head>
 <body>
@@ -857,39 +886,33 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
       <div id="currentDayBadge" class="day-badge"></div>
     </div>
 
-    <section id="home" class="hero">
-      <div class="hero-top">
-        <div class="hero-label">Mtaji Mkuu</div>
-        <div id="capitalStatus" class="hero-status">-</div>
+    <section id="home" class="panel dash-card">
+      <div id="checkSection" class="dash-top">
+        <div id="indHost" class="dash-ind"></div>
+        <div class="dash-main">
+          <small>Mtaji Mkuu</small>
+          <div id="mainCapital" class="dash-capital">TSh 0</div>
+          <div class="closing-status status-bad" id="quickStatus">HAIJASAWAZISHWA</div>
+        </div>
       </div>
-      <div id="mainCapital" class="hero-balance">TSh 0</div>
-      <div class="hero-sub">Mtaji unaotumika kwenye shughuli za wakala</div>
-      <div class="hero-actions">
-        <button onclick="openIncrease('other')"><svg class="i"><use href="#i-plus"/></svg>Ongeza Mtaji</button>
-        <button onclick="adjustCapital()"><svg class="i"><use href="#i-edit"/></svg>Rekebisha</button>
-      </div>
-    </section>
-
-    <section id="summarySection" class="section">
-      <div class="section-title"><h3>Muhtasari wa Fedha</h3></div>
-      <div class="summary-grid">
-        <div class="summary-card s-cash" onclick="openPage('cash')"><div class="emoji"><svg class="i"><use href="#i-cash"/></svg></div><small>Cash</small><strong id="cashSummary">TSh 0</strong></div>
-        <div class="summary-card s-net" onclick="openPage('networks')"><div class="emoji"><svg class="i"><use href="#i-phone"/></svg></div><small>Mitandao</small><strong id="networkSummary">TSh 0</strong></div>
-        <div class="summary-card s-bank" onclick="openPage('banks')"><div class="emoji"><svg class="i"><use href="#i-bank"/></svg></div><small>Benki</small><strong id="bankSummary">TSh 0</strong></div>
-        <div class="summary-card s-debt" onclick="openPage('debts')"><div class="emoji"><svg class="i"><use href="#i-file"/></svg></div><small>Madeni</small><strong id="debtSummary">TSh 0</strong></div>
-        <div class="summary-card s-total wide"><div class="emoji"><svg class="i"><use href="#i-diamond"/></svg></div><div><small>Jumla huduma za kifedha (baada ya kutoa mauzo mengine)</small><strong id="totalSummary">TSh 0</strong></div></div>
+      <div id="capitalStatus" class="hidden"></div>
+      <div id="progressCaption" class="progress-caption">Hesabu bado iko mbali na mtaji mkuu</div>
+      <div class="dash-actions">
+        <button class="secondary-btn" onclick="openIncrease('other')"><svg class="i"><use href="#i-plus"/></svg>Ongeza Mtaji</button>
+        <button class="secondary-btn" onclick="adjustCapital()"><svg class="i"><use href="#i-edit"/></svg>Rekebisha</button>
       </div>
     </section>
 
-    <section id="checkSection" class="section">
-      <div class="section-title"><h3>Ukaguzi wa Mtaji</h3></div>
-      <div class="panel progress-panel">
-        <div id="indHost"></div>
-        <div id="pendingWarn" class="pending-warn hidden"></div>
-        <div id="progressCaption" class="progress-caption">Hesabu bado iko mbali na mtaji mkuu</div>
-        <div class="closing-status status-bad" id="quickStatus">HAIJASAWAZISHWA</div>
-        <button id="quickCloseBtn" class="primary-btn" style="margin-top:12px" onclick="closeToday()"><svg class="i"><use href="#i-lock"/></svg>Funga Hesabu ya Leo</button>
+    <section id="summarySection" class="section dash-summary">
+      <div class="panel">
+        <button class="dash-row" onclick="openPage('cash')"><span>Cash</span><strong id="cashSummary">TSh 0</strong></button>
+        <button class="dash-row" onclick="openPage('networks')"><span>Mitandao</span><strong id="networkSummary">TSh 0</strong></button>
+        <button class="dash-row" onclick="openPage('banks')"><span>Benki</span><strong id="bankSummary">TSh 0</strong></button>
+        <button class="dash-row" onclick="openPage('debts')"><span>Madeni</span><strong id="debtSummary">TSh 0</strong></button>
+        <div class="dash-row total"><span>Jumla iliyopo<small>Baada ya kutoa mauzo mengine</small></span><strong id="totalSummary">TSh 0</strong></div>
       </div>
+      <div id="pendingWarn" class="pending-warn hidden"></div>
+      <button id="quickCloseBtn" class="primary-btn dash-close" onclick="closeToday()"><svg class="i"><use href="#i-lock"/></svg>Funga Hesabu ya Leo</button>
     </section>
 
     <section class="section">
@@ -1600,6 +1623,7 @@ function closenessOf(t){
 function renderDashboard(){
   const t=getTotals();
   $("mainCapital").textContent=fmt(t.capital);
+  $("mainCapital").classList.toggle("long",fmt(t.capital).length>13);
   $("cashSummary").textContent=fmt(t.cash);
   $("networkSummary").textContent=fmt(t.networks);
   $("bankSummary").textContent=fmt(t.banks);
@@ -1657,7 +1681,7 @@ function renderDashboard(){
 // Rangi: nyekundu ukiwa mbali na mtaji, inabadilika taratibu hadi kijani ukisawazika.
 const IND_KEY="wk-indicator";
 const INDICATORS=[
-  ["bar","Mstari wa maendeleo"],
+  ["bar","Mstari wima"],
   ["ring","Duara la asilimia"],
   ["gauge","Gauge ya nusu duara"],
   ["scale","Mizani"]
@@ -1684,8 +1708,13 @@ function indRange(t){return Math.max(t.capital*0.05,1);}
 /* 1. Mstari wa maendeleo */
 function indBar(t,st){
   return `
-    <div class="progress-info"><span>Kiwango cha kusawazisha hesabu</span><strong>${Math.round(st.c)}%</strong></div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${st.c}%;background:${st.color};transition:width .5s ease,background-color .5s ease"></div></div>`;
+    <div class="ind-center">
+      <svg class="ind-svg" viewBox="0 0 112 112" role="img" aria-label="${Math.round(st.c)} asilimia">
+        <rect x="38" y="4" width="36" height="86" rx="10" fill="var(--track)"/>
+        <rect x="38" y="${(90-86*st.c/100).toFixed(1)}" width="36" height="${(86*st.c/100).toFixed(1)}" rx="10" fill="${st.color}"/>
+        <text x="56" y="108" font-size="15" font-weight="700" fill="var(--text)" text-anchor="middle">${Math.round(st.c)}%</text>
+      </svg>
+    </div>`;
 }
 
 /* 2. Duara la asilimia */
@@ -1699,7 +1728,7 @@ function indRing(t,st){
           <circle cx="60" cy="60" r="${r}" fill="none" stroke="${st.color}" stroke-width="11" stroke-linecap="round"
             stroke-dasharray="${(C*st.c/100).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .5s ease,stroke .5s ease"/>
         </svg>
-        <div class="ind-ring-txt"><b style="color:${st.color}">${Math.round(st.c)}%</b><small>kusawazika</small></div>
+        <div class="ind-ring-txt"><b style="color:${st.color}">${Math.round(st.c)}%</b></div>
       </div>
     </div>`;
 }
@@ -1709,7 +1738,7 @@ function indGauge(t,st){
   const ang=-90+st.c*1.8;
   return `
     <div class="ind-center">
-      <svg class="ind-svg" viewBox="0 0 200 118" width="260">
+      <svg class="ind-svg" viewBox="0 0 200 118">
         <path d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100" fill="none" stroke="var(--track)" stroke-width="14" stroke-linecap="round"/>
         <path d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100" fill="none" stroke="${st.color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${st.c.toFixed(2)} 100" style="transition:stroke-dasharray .5s ease,stroke .5s ease"/>
         <g transform="rotate(${ang.toFixed(1)} 100 100)" style="transition:transform .5s ease">
@@ -1730,7 +1759,7 @@ function indScale(t,st){
   const a=angle.toFixed(1),na=(-angle).toFixed(1);
   return `
     <div class="ind-center">
-      <svg class="ind-svg" viewBox="0 0 200 112" width="260">
+      <svg class="ind-svg" viewBox="0 0 200 112">
         <line x1="100" y1="34" x2="100" y2="100" stroke="var(--muted)" stroke-width="3"/>
         <rect x="70" y="100" width="60" height="6" rx="3" fill="var(--muted)"/>
         <g transform="rotate(${a} 100 34)" style="transition:transform .5s ease">
@@ -1748,10 +1777,6 @@ function indScale(t,st){
         </g>
         <circle cx="100" cy="34" r="5" fill="var(--text)"/>
       </svg>
-      <div class="ind-scale-cols" style="width:100%">
-        <div><small>Mtaji Mkuu</small><b>${fmt(t.capital)}</b></div>
-        <div><small>Jumla iliyopo</small><b style="color:${st.color}">${fmt(t.totalOnHand)}</b></div>
-      </div>
     </div>`;
 }
 
